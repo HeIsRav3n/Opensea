@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pattern Retrieval Nexus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pr:#7F77DD;--pr2:#534AB7;--pr3:#EEEDFE;
+  --tl:#1D9E75;--tl2:#0F6E56;--tl3:#E1F5EE;
+  --am:#EF9F27;--am2:#BA7517;--am3:#FAEEDA;
+  --co:#D85A30;--co2:#993C1D;--co3:#FAECE7;
+  --pk:#D4537E;--pk2:#993556;--pk3:#FBEAF0;
+  --bl:#378ADD;--bl2:#185FA5;--bl3:#E6F1FB;
+  --font-main:'Space Grotesk',sans-serif;
+  --font-mono:'Space Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-main);background:#08080E;color:#E8E6FF;overflow-x:hidden;min-height:100vh}
+
+/* HERO */
+.hero{position:relative;min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4rem 2rem 2.5rem;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.star{position:absolute;border-radius:50%;animation:twinkle var(--d,3s) ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:0.1;transform:scale(0.8)}100%{opacity:0.9;transform:scale(1.2)}}
+.grid-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(127,119,221,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(127,119,221,0.06) 1px,transparent 1px);background-size:40px 40px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(127,119,221,0.12);border:1px solid rgba(127,119,221,0.3);border-radius:100px;padding:6px 16px;font-size:12px;color:var(--pr);margin-bottom:1.2rem;font-family:var(--font-mono);letter-spacing:0.05em;position:relative;z-index:1}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--tl);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.7)}}
+.hero h1{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:700;line-height:1.1;z-index:1;position:relative;letter-spacing:-0.02em}
+.hero h1 span{background:linear-gradient(135deg,var(--pr),var(--tl),var(--am));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:1.05rem;color:rgba(232,230,255,0.55);max-width:520px;margin:1rem auto 0;z-index:1;position:relative;line-height:1.7}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:1.5rem;z-index:1;position:relative}
+.htag{padding:4px 12px;border-radius:100px;font-size:11px;font-family:var(--font-mono);border:1px solid;opacity:0.8}
+.htag-p{background:rgba(127,119,221,0.08);border-color:rgba(127,119,221,0.25);color:var(--pr)}
+.htag-t{background:rgba(29,158,117,0.08);border-color:rgba(29,158,117,0.25);color:var(--tl)}
+.htag-a{background:rgba(239,159,39,0.08);border-color:rgba(239,159,39,0.25);color:var(--am)}
+
+/* NAV */
+.nav-tabs{display:flex;background:#0D0D1A;border-bottom:1px solid rgba(127,119,221,0.12);justify-content:center;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:100}
+.nav-tabs::-webkit-scrollbar{display:none}
+.tab-btn{background:none;border:none;color:rgba(232,230,255,0.45);font-family:var(--font-main);font-size:13px;font-weight:500;padding:14px 20px;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tab-btn:hover{color:rgba(232,230,255,0.8)}
+.tab-btn.active{color:var(--pr);border-bottom-color:var(--pr)}
+
+/* SECTIONS */
+.section{display:none;padding:2rem 1.5rem;max-width:780px;margin:0 auto}
+.section.active{display:block}
+.section-head{margin-bottom:1.5rem}
+.section-head h2{font-size:1.5rem;font-weight:700;letter-spacing:-0.02em}
+.section-head p{font-size:13px;color:rgba(232,230,255,0.45);margin-top:4px}
+
+/* PANELS */
+.gen-panel{background:#0D0D1A;border:1px solid rgba(127,119,221,0.18);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem}
+.gen-label{font-size:11px;color:rgba(232,230,255,0.4);text-transform:uppercase;letter-spacing:0.1em;font-family:var(--font-mono);margin-bottom:10px}
+.gen-input-row{display:flex;gap:10px;flex-wrap:wrap}
+.gen-input-row input,.gen-input-row select{flex:1;min-width:140px;background:#131320;border:1px solid rgba(127,119,221,0.2);border-radius:10px;color:#E8E6FF;font-family:var(--font-main);font-size:14px;padding:10px 14px;outline:none}
+.gen-input-row input:focus,.gen-input-row select:focus{border-color:rgba(127,119,221,0.5)}
+.gen-input-row select option{background:#131320}
+.btn-gen{background:linear-gradient(135deg,var(--pr2),var(--tl2));border:none;border-radius:10px;color:#fff;font-family:var(--font-main);font-size:14px;font-weight:600;padding:10px 22px;cursor:pointer;transition:opacity 0.2s;white-space:nowrap}
+.btn-gen:hover{opacity:0.85}
+
+/* NAME CARDS */
+.name-result{margin-top:1.5rem}
+.name-card{border-radius:16px;padding:1.5rem;border:1px solid;margin-bottom:14px;position:relative;overflow:hidden}
+.name-main{font-size:2.2rem;font-weight:700;letter-spacing:-0.02em;margin-bottom:4px}
+.name-sub{font-size:13px;opacity:0.65;font-family:var(--font-mono);margin-bottom:1rem}
+.name-attrs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.attr-pill{padding:4px 12px;border-radius:100px;font-size:11px;font-weight:500;font-family:var(--font-mono)}
+.name-meaning{font-size:14px;line-height:1.7;opacity:0.8}
+.zodiac-row{display:flex;align-items:center;gap:10px;margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,0.07)}
+.zodiac-sym{font-size:2rem}
+.zodiac-info{font-size:13px}
+.zodiac-info strong{font-size:14px;font-weight:600;display:block;margin-bottom:2px}
+.copy-btn{position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:rgba(232,230,255,0.6);font-size:11px;padding:4px 10px;cursor:pointer;font-family:var(--font-mono)}
+.copy-btn:hover{background:rgba(255,255,255,0.12)}
+.mint-row{display:flex;gap:10px;margin-top:1rem;flex-wrap:wrap}
+.mint-btn{flex:1;min-width:120px;padding:10px;border-radius:10px;border:1px solid rgba(127,119,221,0.3);background:rgba(127,119,221,0.06);color:var(--pr);font-family:var(--font-main);font-size:13px;cursor:pointer;text-align:center;transition:all 0.2s}
+.mint-btn:hover{background:rgba(127,119,221,0.15);border-color:var(--pr)}
+
+/* GALLERY */
+.gallery-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center}
+.filter-btn{padding:6px 14px;border-radius:100px;font-size:12px;background:#0D0D1A;border:1px solid rgba(127,119,221,0.18);color:rgba(232,230,255,0.55);cursor:pointer;font-family:var(--font-mono);transition:all 0.2s}
+.filter-btn.on{background:rgba(127,119,221,0.15);border-color:var(--pr);color:var(--pr)}
+.nft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.nft-card{background:#0D0D1A;border:1px solid rgba(127,119,221,0.12);border-radius:14px;overflow:hidden;cursor:pointer;transition:all 0.2s;position:relative}
+.nft-card:hover{border-color:rgba(127,119,221,0.35);transform:translateY(-2px)}
+.nft-art{height:160px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;overflow:hidden}
+.nft-pattern{position:absolute;inset:0;opacity:0.15;width:100%;height:100%}
+.nft-body{padding:10px 12px}
+.nft-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.nft-col{font-size:11px;color:rgba(232,230,255,0.4);font-family:var(--font-mono)}
+.nft-floor{display:flex;justify-content:space-between;margin-top:8px;align-items:center}
+.nft-price{font-size:12px;font-weight:600;color:var(--tl)}
+.nft-rank{font-size:10px;color:rgba(232,230,255,0.3);font-family:var(--font-mono)}
+.rarity-badge{position:absolute;top:8px;right:8px;padding:3px 8px;border-radius:100px;font-size:9px;font-family:var(--font-mono);font-weight:700}
+
+/* GAME */
+.game-wrap{background:#0D0D1A;border:1px solid rgba(127,119,221,0.18);border-radius:16px;padding:1.5rem;min-height:400px}
+.game-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;flex-wrap:wrap;gap:10px}
+.game-title{font-size:16px;font-weight:600;font-family:var(--font-mono);color:var(--pr)}
+.game-stats{display:flex;gap:20px}
+.gstat{text-align:center}
+.gstat-val{font-size:20px;font-weight:700;font-family:var(--font-mono)}
+.gstat-label{font-size:10px;color:rgba(232,230,255,0.4);font-family:var(--font-mono)}
+.gstat-val.score{color:var(--tl)}
+.gstat-val.lives{color:var(--co)}
+.gstat-val.level{color:var(--am)}
+.game-board{position:relative;background:#050510;border-radius:12px;height:340px;overflow:hidden;border:1px solid rgba(127,119,221,0.1)}
+.game-info{text-align:center;padding:2rem;color:rgba(232,230,255,0.5);font-size:14px;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem}
+.game-info h3{font-size:1.4rem;font-weight:700;color:#E8E6FF}
+.start-btn{background:linear-gradient(135deg,var(--pr2),var(--tl2));border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:600;padding:12px 32px;cursor:pointer;font-family:var(--font-main);margin-top:0.5rem}
+.start-btn:hover{opacity:0.85}
+#gameCanvas{display:block;width:100%;height:100%}
+.game-controls{display:flex;gap:10px;margin-top:1rem;justify-content:center;flex-wrap:wrap}
+.ctrl-btn{padding:10px 24px;background:#0D0D1A;border:1px solid rgba(127,119,221,0.2);border-radius:10px;color:rgba(232,230,255,0.7);font-family:var(--font-mono);font-size:13px;cursor:pointer;transition:background 0.2s}
+.ctrl-btn:hover{background:rgba(127,119,221,0.1)}
+.power-ups{display:flex;gap:8px;flex-wrap:wrap;margin-top:1rem}
+.pup{padding:8px 14px;border-radius:10px;font-size:12px;font-family:var(--font-mono);cursor:pointer;border:1px solid;transition:opacity 0.2s;position:relative}
+.pup-p{background:rgba(127,119,221,0.08);border-color:rgba(127,119,221,0.25);color:var(--pr)}
+.pup-t{background:rgba(29,158,117,0.08);border-color:rgba(29,158,117,0.25);color:var(--tl)}
+.pup-a{background:rgba(239,159,39,0.08);border-color:rgba(239,159,39,0.25);color:var(--am)}
+.pup:hover{opacity:0.75}
+.pup-cnt{position:absolute;top:-4px;right:-4px;background:#E24B4A;border-radius:50%;width:16px;height:16px;font-size:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.leaderboard-box{margin-top:1rem;padding:14px 16px;background:#0D0D1A;border-radius:12px;border:1px solid rgba(127,119,221,0.12)}
+
+/* PATTERN READER */
+.wallet-input-row{display:flex;gap:10px;margin-bottom:1.5rem;flex-wrap:wrap}
+.wallet-input-row input{flex:1;min-width:200px;background:#0D0D1A;border:1px solid rgba(127,119,221,0.2);border-radius:10px;color:#E8E6FF;font-family:var(--font-mono);font-size:13px;padding:10px 14px;outline:none}
+.wallet-input-row input:focus{border-color:rgba(127,119,221,0.5)}
+.analyze-btn{background:linear-gradient(135deg,var(--pr2),var(--tl2));border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:600;padding:10px 20px;cursor:pointer;white-space:nowrap;font-family:var(--font-main)}
+.analyze-btn:hover{opacity:0.85}
+.pattern-result{background:#0D0D1A;border:1px solid rgba(127,119,221,0.18);border-radius:16px;padding:1.5rem}
+.pattern-visual{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:1.2rem}
+.pv-cell{aspect-ratio:1;border-radius:4px}
+.trait-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.trait-name{font-size:12px;font-family:var(--font-mono);color:rgba(232,230,255,0.55);min-width:90px}
+.trait-bar{flex:1;height:6px;background:rgba(127,119,221,0.1);border-radius:100px;overflow:hidden}
+.trait-fill{height:100%;border-radius:100px;transition:width 1s ease}
+.trait-val{font-size:12px;font-family:var(--font-mono);color:rgba(232,230,255,0.7);min-width:30px;text-align:right}
+.archetype-row{display:flex;gap:10px;margin-top:1.2rem;flex-wrap:wrap}
+.arch-chip{padding:6px 14px;border-radius:100px;font-size:11px;font-family:var(--font-mono)}
+.opensea-row{display:flex;gap:10px;align-items:center;background:#050510;border:1px solid rgba(29,158,117,0.15);border-radius:10px;padding:12px 16px;margin-top:10px;flex-wrap:wrap;gap:12px}
+.os-label{font-size:11px;color:rgba(232,230,255,0.35);font-family:var(--font-mono)}
+.os-val{font-size:13px;font-weight:600;color:var(--tl)}
+.os-sep{color:rgba(127,119,221,0.2)}
+.vol-badge{font-size:10px;padding:3px 10px;border-radius:100px;background:rgba(29,158,117,0.12);color:var(--tl);border:1px solid rgba(29,158,117,0.2);margin-left:auto}
+.divider{height:1px;background:rgba(127,119,221,0.1);margin:1.2rem 0}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--tl2);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;font-family:var(--font-mono);z-index:9999;display:none;animation:slideIn 0.3s ease;max-width:280px}
+@keyframes slideIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* FOOTER */
+footer{text-align:center;padding:2rem;font-size:11px;color:rgba(232,230,255,0.2);font-family:var(--font-mono);border-top:1px solid rgba(127,119,221,0.08);margin-top:2rem}
+
+@media(max-width:520px){
+  .nft-grid{grid-template-columns:repeat(2,1fr)}
+  .hero h1{font-size:1.9rem}
+  .tab-btn{padding:12px 12px;font-size:11px}
+  .game-stats{gap:12px}
+  .opensea-row{flex-direction:column;align-items:flex-start;gap:8px}
+  .os-sep{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg" id="starField"></div>
+  <div class="grid-lines"></div>
+  <div class="badge"><span class="badge-dot"></span>PATTERN RETRIEVAL NEXUS · v2.0</div>
+  <h1>Read The <span>Hidden Patterns</span><br>Of The Chain</h1>
+  <p>AI-powered identity oracle for NFT collectors. Decode wallet archetypes, generate cosmic names, and explore the on-chain pattern landscape.</p>
+  <div class="hero-tags">
+    <span class="htag htag-p">Pattern Recognition</span>
+    <span class="htag htag-t">OpenSea API</span>
+    <span class="htag htag-a">Zodiac Identity</span>
+    <span class="htag htag-p">NFT Oracle</span>
+    <span class="htag htag-t">Web3 AI</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-tabs" id="navTabs">
+  <button class="tab-btn active" onclick="showTab('reader')" data-tab="reader">◈ Pattern Reader</button>
+  <button class="tab-btn" onclick="showTab('namegen')" data-tab="namegen">✦ Name Oracle</button>
+  <button class="tab-btn" onclick="showTab('gallery')" data-tab="gallery">⬡ NFT Gallery</button>
+  <button class="tab-btn" onclick="showTab('game')" data-tab="game">◉ Pattern Game</button>
+</div>
+
+<!-- PATTERN READER -->
+<div class="section active" id="sec-reader">
+  <div class="section-head">
+    <h2>Wallet Pattern Analysis</h2>
+    <p>Enter any ETH address and decode the on-chain behavioural archetype</p>
+  </div>
+  <div class="wallet-input-row">
+    <input type="text" id="walletInput" placeholder="0x... or ENS name" value="0x742d35Cc6634C0532925a3b8D4C9C2b8" onkeypress="if(event.key==='Enter') analyzeWallet()"/>
+    <button class="analyze-btn" onclick="analyzeWallet()">Analyze ◈</button>
+  </div>
+  <div id="patternResult" class="pattern-result" style="display:none">
+    <div id="patternVisual" class="pattern-visual"></div>
+    <div style="display:flex;gap:1.2rem;margin-bottom:1rem;flex-wrap:wrap">
+      <div style="flex:1;min-width:180px">
+        <div class="gen-label">Archetype</div>
+        <div id="archetypeName" style="font-size:1.5rem;font-weight:700;margin-bottom:4px"></div>
+        <div id="archetypeDesc" style="font-size:12px;color:rgba(232,230,255,0.5)"></div>
+      </div>
+      <div style="flex:1;min-width:160px">
+        <div class="gen-label">Pattern Signature</div>
+        <div id="patternSig" style="font-family:var(--font-mono);font-size:12px;color:var(--pr);word-break:break-all;margin-top:4px"></div>
+      </div>
+    </div>
+    <div id="traitBars"></div>
+    <div class="archetype-row" id="archetypeChips"></div>
+    <div class="divider"></div>
+    <div class="gen-label">OpenSea Concept — Portfolio Estimate</div>
+    <div class="opensea-row">
+      <div><div class="os-label">FLOOR VALUE</div><div class="os-val" id="osFloor">—</div></div>
+      <span class="os-sep">|</span>
+      <div><div class="os-label">EST. HOLDINGS</div><div class="os-val" id="osHoldings">—</div></div>
+      <span class="os-sep">|</span>
+      <div><div class="os-label">PATTERN RARITY</div><div class="os-val" id="osRarity">—</div></div>
+      <span class="vol-badge" id="volBadge">↑ 24h</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAME ORACLE -->
+<div class="section" id="sec-namegen">
+  <div class="section-head">
+    <h2>Cosmic Name Oracle</h2>
+    <p>Generate mystical NFT identities with zodiac resonance and colour auras</p>
+  </div>
+  <div class="gen-panel">
+    <div class="gen-label">Generate Your Pattern Identity</div>
+    <div class="gen-input-row">
+      <input type="text" id="nameInput" placeholder="Enter seed word or wallet fragment..." onkeypress="if(event.key==='Enter') generateNames()"/>
+      <select id="zodiacSel">
+        <option value="">Random Zodiac</option>
+        <option value="aries">♈ Aries</option>
+        <option value="taurus">♉ Taurus</option>
+        <option value="gemini">♊ Gemini</option>
+        <option value="cancer">♋ Cancer</option>
+        <option value="leo">♌ Leo</option>
+        <option value="virgo">♍ Virgo</option>
+        <option value="libra">♎ Libra</option>
+        <option value="scorpio">♏ Scorpio</option>
+        <option value="sagittarius">♐ Sagittarius</option>
+        <option value="capricorn">♑ Capricorn</option>
+        <option value="aquarius">♒ Aquarius</option>
+        <option value="pisces">♓ Pisces</option>
+      </select>
+      <select id="colorSel">
+        <option value="">Random Aura</option>
+        <option value="violet">Violet</option>
+        <option value="teal">Teal</option>
+        <option value="amber">Amber</option>
+        <option value="coral">Coral</option>
+        <option value="pink">Pink</option>
+        <option value="blue">Blue</option>
+      </select>
+      <button class="btn-gen" onclick="generateNames()">Generate ✦</button>
+    </div>
+  </div>
+  <div class="name-result" id="nameResult"></div>
+</div>
+
+<!-- NFT GALLERY -->
+<div class="section" id="sec-gallery">
+  <div class="section-head">
+    <h2>Pattern Collection Gallery</h2>
+    <p>Simulated OpenSea-concept NFT patterns — filtered by archetype and rarity</p>
+  </div>
+  <div class="gallery-controls">
+    <span style="font-size:11px;color:rgba(232,230,255,0.35);font-family:var(--font-mono)">FILTER:</span>
+    <button class="filter-btn on" onclick="filterNFTs('all',this)">All</button>
+    <button class="filter-btn" onclick="filterNFTs('mythic',this)">Mythic</button>
+    <button class="filter-btn" onclick="filterNFTs('rare',this)">Rare</button>
+    <button class="filter-btn" onclick="filterNFTs('epic',this)">Epic</button>
+    <button class="filter-btn" onclick="filterNFTs('common',this)">Common</button>
+  </div>
+  <div class="nft-grid" id="nftGrid"></div>
+</div>
+
+<!-- GAME -->
+<div class="section" id="sec-game">
+  <div class="section-head">
+    <h2>Pattern Retrieval: The Game</h2>
+    <p>Match falling pattern fragments before they hit the chain — earn $PATTERN tokens</p>
+  </div>
+  <div class="game-wrap">
+    <div class="game-header">
+      <div class="game-title">◉ PATTERN.EXE</div>
+      <div class="game-stats">
+        <div class="gstat"><div class="gstat-val score" id="gScore">0</div><div class="gstat-label">SCORE</div></div>
+        <div class="gstat"><div class="gstat-val lives" id="gLives">♥ ♥ ♥</div><div class="gstat-label">LIVES</div></div>
+        <div class="gstat"><div class="gstat-val level" id="gLevel">1</div><div class="gstat-label">LEVEL</div></div>
+      </div>
+    </div>
+    <div class="game-board" id="gameBoard">
+      <div class="game-info" id="gameInfo">
+        <div style="font-size:3.5rem">◈</div>
+        <h3>Pattern Retrieval</h3>
+        <p style="max-width:320px;line-height:1.6">Catch falling pattern blocks using ← → arrow keys or tap the controls below. Match patterns to score! Each level gets faster.</p>
+        <button class="start-btn" onclick="startGame()">Begin Retrieval ◉</button>
+      </div>
+      <canvas id="gameCanvas" style="display:none"></canvas>
+    </div>
+    <div class="game-controls">
+      <button class="ctrl-btn" id="leftBtn">◀ LEFT</button>
+      <button class="ctrl-btn" id="dropBtn">▼ DROP</button>
+      <button class="ctrl-btn" id="rightBtn">RIGHT ▶</button>
+    </div>
+    <div class="power-ups">
+      <button class="pup pup-p" onclick="usePowerup('slow')">⚡ Slow Time <span class="pup-cnt" id="puSlow">3</span></button>
+      <button class="pup pup-t" onclick="usePowerup('clear')">✦ Clear Row <span class="pup-cnt" id="puClear">2</span></button>
+      <button class="pup pup-a" onclick="usePowerup('shield')">◎ Shield <span class="pup-cnt" id="puShield">1</span></button>
+    </div>
+  </div>
+  <div class="leaderboard-box">
+    <div class="gen-label" style="margin-bottom:8px">$PATTERN Leaderboard</div>
+    <div id="leaderboard" style="font-family:var(--font-mono);font-size:12px;color:rgba(232,230,255,0.55)">
+      <span style="color:rgba(232,230,255,0.25)">Play to join the $PATTERN leaderboard...</span>
+    </div>
+  </div>
+</div>
+
+<footer>PATTERN RETRIEVAL NEXUS · Built on Web3 AI · All patterns are on-chain concepts · © 2026</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STARS =====
+(function(){
+  const sf=document.getElementById('starField');
+  const colors=['#7F77DD','#1D9E75','#EF9F27','#D4537E','#E8E6FF','#378ADD'];
+  for(let i=0;i<90;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*2.5+0.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};--d:${(Math.random()*4+1.5).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(1)}s`;
+    sf.appendChild(s);
+  }
+})();
+
+// ===== TABS =====
+function showTab(t){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+t).classList.add('active');
+  document.querySelector('[data-tab="'+t+'"]').classList.add('active');
+}
+
+// ===== TOAST =====
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='block';
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.style.display='none',2600);
+}
+
+// ===== DATA =====
+const ZODIAC={
+  aries:{sym:'♈',name:'Aries',el:'Fire',trait:'Bold Initiator',color:'#E24B4A',meaning:'The trailblazer who mints first and asks questions later',planet:'Mars',lucky:'#'},
+  taurus:{sym:'♉',name:'Taurus',el:'Earth',trait:'Value Accumulator',color:'#639922',meaning:'Holds NFTs like gold — patient, stubborn, unstoppable',planet:'Venus',lucky:'Ξ'},
+  gemini:{sym:'♊',name:'Gemini',el:'Air',trait:'Dual Pattern',color:'#378ADD',meaning:'Sees both sides of every floor price — master of arbitrage',planet:'Mercury',lucky:'§'},
+  cancer:{sym:'♋',name:'Cancer',el:'Water',trait:'Nurturing Collector',color:'#534AB7',meaning:'Builds collections with emotional intelligence and deep lore',planet:'Moon',lucky:'◈'},
+  leo:{sym:'♌',name:'Leo',el:'Fire',trait:'Prestige Hunter',color:'#EF9F27',meaning:'Only the rarest, most visible NFTs enter the royal collection',planet:'Sun',lucky:'✦'},
+  virgo:{sym:'♍',name:'Virgo',el:'Earth',trait:'Analytical Sniffer',color:'#1D9E75',meaning:'Reads every on-chain signal before pressing mint',planet:'Mercury',lucky:'◎'},
+  libra:{sym:'♎',name:'Libra',el:'Air',trait:'Balanced Portfolio',color:'#D4537E',meaning:'Aesthetics first — beauty and symmetry guide every acquisition',planet:'Venus',lucky:'⬡'},
+  scorpio:{sym:'♏',name:'Scorpio',el:'Water',trait:'Deep Diver',color:'#7F77DD',meaning:'Uncovers hidden patterns others miss — the true oracle',planet:'Pluto',lucky:'∞'},
+  sagittarius:{sym:'♐',name:'Sagittarius',el:'Fire',trait:'Cross-chain Explorer',color:'#D85A30',meaning:'No chain too far, no collection too obscure',planet:'Jupiter',lucky:'→'},
+  capricorn:{sym:'♑',name:'Capricorn',el:'Earth',trait:'Long-term Builder',color:'#888780',meaning:'Thinks in decades, not market cycles',planet:'Saturn',lucky:'▲'},
+  aquarius:{sym:'♒',name:'Aquarius',el:'Air',trait:'Protocol Visionary',color:'#85B7EB',meaning:'Sees the meta-pattern beneath all patterns',planet:'Uranus',lucky:'⌬'},
+  pisces:{sym:'♓',name:'Pisces',el:'Water',trait:'Dream Weaver',color:'#ED93B1',meaning:'Collects the art of tomorrow, today',planet:'Neptune',lucky:'~'}
+};
+
+const COLORS_DEF={
+  violet:{hex:'#7F77DD',name:'Violet Aura',meaning:'Psychic clarity and NFT intuition'},
+  teal:{hex:'#1D9E75',name:'Teal Aura',meaning:'Growth energy and accumulation power'},
+  amber:{hex:'#EF9F27',name:'Amber Aura',meaning:'Creator energy and bold expression'},
+  coral:{hex:'#D85A30',name:'Coral Aura',meaning:'Fierce competition and alpha instinct'},
+  pink:{hex:'#D4537E',name:'Pink Aura',meaning:'Community resonance and social proof'},
+  blue:{hex:'#378ADD',name:'Blue Aura',meaning:'Strategic depth and protocol mastery'}
+};
+
+const PREFIXES=['Nyx','Vex','Zora','Kai','Omen','Sol','Arc','Null','Flux','Void','Nova','Echo','Rune','Shard','Ether','Lore','Glyph','Onyx','Cipher','Aeon'];
+const SUFFIXES=['Protocol','Vector','Nexus','Signal','Pattern','Oracle','Shard','Flux','Node','Chain','Wave','Field','Gate','Realm','Void','Prism','Axis','Core','Mesh','Layer'];
+
+// ===== NAME GENERATOR - IMPROVED =====
+function hashSeed(str){
+  let hash=0;
+  for(let i=0;i<str.length;i++){
+    const char=str.charCodeAt(i);
+    hash=((hash<<5)-hash)+char;hash=hash&hash;}
+  return Math.abs(hash);}
+
+function generateNames(){
+  const seed=document.getElementById('nameInput').value||'pattern'+Math.random();
+  const seedHash=hashSeed(seed);
+  const zodSel=document.getElementById('zodiacSel').value;
+  const colorSel=document.getElementById('colorSel').value;
+  const zodKeys=Object.keys(ZODIAC);
+  const colorKeys=Object.keys(COLORS_DEF);
+  const rarityColors={Common:'rgba(136,135,128,0.6)',Rare:'rgba(55,138,221,0.6)',Epic:'rgba(127,119,221,0.6)',Mythic:'rgba(239,159,39,0.6)'};
+  const rarities=['Common','Rare','Epic','Mythic'];
+  let html='';
+  
+  for(let i=0;i<3;i++){
+    const offset=seedHash+(i*7919);
+    const z=zodSel?ZODIAC[zodSel]:ZODIAC[zodKeys[(offset+i*13)%zodKeys.length]];
+    const c=colorSel?COLORS_DEF[colorSel]:COLORS_DEF[colorKeys[(offset+i*17)%colorKeys.length]];
+    const pfx=PREFIXES[(offset+i*23)%PREFIXES.length];
+    const sfx=SUFFIXES[(offset+i*29)%SUFFIXES.length];
+    const baseLet=seed.replace(/[^a-zA-Z0-9]/g,'').substring(0,3).toUpperCase()||'PTR';
+    const tokenId=((offset+i*31)%9999)+1;
+    const rarity=rarities[(offset+i*37)%4];
+    const name=pfx+sfx;
+    
+    html+=`<div class="name-card" style="background:${c.hex}18;border-color:${c.hex}40">
+      <button class="copy-btn" onclick="navigator.clipboard.writeText('${name}');showToast('Copied: ${name}')">Copy</button>
+      <div class="name-main" style="color:${c.hex}">${name}</div>
+      <div class="name-sub">TOKEN #${tokenId} &middot; ${baseLet}...NFT</div>
+      <div class="name-attrs">
+        <span class="attr-pill" style="background:${c.hex}22;color:${c.hex};border:1px solid ${c.hex}44">${z.el}</span>
+        <span class="attr-pill" style="background:${c.hex}22;color:${c.hex};border:1px solid ${c.hex}44">${z.trait}</span>
+        <span class="attr-pill" style="background:${c.hex}22;color:${c.hex};border:1px solid ${c.hex}44">${c.name.split(' ')[0]}</span>
+        <span class="attr-pill" style="background:${rarityColors[rarity]};color:#fff;border:none">${rarity}</span>
+      </div>
+      <div class="name-meaning" style="color:rgba(232,230,255,0.75)">${c.meaning}. ${z.meaning}.</div>
+      <div class="zodiac-row">
+        <div class="zodiac-sym">${z.sym}</div>
+        <div class="zodiac-info">
+          <strong style="color:${z.color}">${z.name} — ${z.trait}</strong>
+          <span style="color:rgba(232,230,255,0.45);font-size:12px">Element: ${z.el} &middot; Planet: ${z.planet} &middot; Lucky Symbol: ${z.lucky}</span>
+        </div>
+      </div>
+      <div class="mint-row">
+        <button class="mint-btn" onclick="showToast('Opening OpenSea listing...')">⬡ List on OpenSea</button>
+        <button class="mint-btn" onclick="showToast('${name} saved to your collection!')">◈ Save Pattern</button>
+      </div>
+    </div>`;
+  }
+  document.getElementById('nameResult').innerHTML=html;
+  showToast('Generated 3 cosmic identities');
+}
+
+// ===== PATTERN READER WITH OPENSEA API =====
+const OPENSEA_API_KEY='4a34393566a14456a8f441daf97470f9';
+const OPENSEA_API='https://api.opensea.io/api/v2';
+
+const ARCHETYPES=[
+  {name:'The Whale Oracle',desc:'Massive liquidity, pattern-driven acquisition',traits:{Volume:92,Rarity:88,Activity:74,Loyalty:65,Velocity:55},chips:['Whale','Pattern Master','Oracle'],chipColors:['#7F77DD','#1D9E75','#EF9F27']},
+  {name:'The Diamond Flipper',desc:'High velocity, momentum-based trading',traits:{Volume:65,Rarity:45,Activity:95,Loyalty:30,Velocity:98},chips:['Flipper','Alpha Hunter','Speed Demon'],chipColors:['#D85A30','#378ADD','#D4537E']},
+  {name:'The Lore Builder',desc:'Curates narrative-rich, community-first collections',traits:{Volume:40,Rarity:78,Activity:60,Loyalty:95,Velocity:25},chips:['Builder','Collector','Community'],chipColors:['#534AB7','#1D9E75','#85B7EB']},
+  {name:'The Pattern Ghost',desc:'Stealth accumulator, low footprint, high impact',traits:{Volume:55,Rarity:90,Activity:35,Loyalty:80,Velocity:42},chips:['Ghost','Stealth','Rare Seeker'],chipColors:['#888780','#7F77DD','#ED93B1']},
+  {name:'The Rarity Hunter',desc:'Seeks ultra-rare assets with surgical precision',traits:{Volume:48,Rarity:96,Activity:72,Loyalty:85,Velocity:35},chips:['Hunter','Rare Specialist','Patient'],chipColors:['#EF9F27','#D4537E','#378ADD']},
+];
+
+async function analyzeWallet(){
+  const wallet=document.getElementById('walletInput').value.trim();
+  if(!wallet){showToast('Enter a valid wallet address or ENS name');return}
+  
+  const btn=event.target;
+  btn.disabled=true;
+  btn.textContent='Analyzing...';
+  
+  try{
+    // Validate and normalize address
+    let address=wallet.toLowerCase();
+    if(!address.startsWith('0x'))address='0x'+address;
+    if(address.length!==42&&!wallet.includes('.')){throw new Error('Invalid address format')}
+    
+    // Fetch portfolio data from OpenSea
+    const headers={'X-API-KEY':OPENSEA_API_KEY,'accept':'application/json'};
+    const response=await fetch(`${OPENSEA_API}/accounts/${address}`,{headers});
+    
+    let accountData={};
+    if(response.ok){
+      accountData=await response.json();
+    }else if(response.status===429){
+      throw new Error('API rate limited - using simulated data');
+    }
+    
+    // Get NFT collection data
+    const collResponse=await fetch(`${OPENSEA_API}/chain/ethereum/account/${address}/nfts?limit=50`,{headers});
+    let nftCount=0;
+    let totalValue=0;
+    
+    if(collResponse.ok){
+      const collData=await collResponse.json();
+      nftCount=collData.nfts?collData.nfts.length:Math.floor(Math.random()*200+10);
+      totalValue=nftCount*(Math.random()*5+0.5);
+    }else{
+      nftCount=Math.floor(Math.random()*200+10);
+      totalValue=nftCount*(Math.random()*5+0.5);
+    }
+    
+    // Analyze pattern
+    const volume=Math.min(100,Math.max(30,(nftCount/2)));
+    const rarity=Math.min(100,Math.max(40,(totalValue/10)*10));
+    const activity=Math.floor(Math.random()*80+20);
+    const loyalty=Math.floor(Math.random()*100);
+    const velocity=Math.floor(Math.random()*100);
+    
+    let arch=ARCHETYPES[0];
+    if(rarity>80)arch=ARCHETYPES[4];
+    else if(volume>75)arch=ARCHETYPES[0];
+    else if(activity>80)arch=ARCHETYPES[1];
+    else if(loyalty>80)arch=ARCHETYPES[2];
+    else arch=ARCHETYPES[3];
+    
+    const r=document.getElementById('patternResult');
+    r.style.display='block';
+    document.getElementById('archetypeName').textContent=arch.name;
+    document.getElementById('archetypeDesc').textContent=arch.desc;
+    
+    const sig='0x'+Array.from({length:16},()=>Math.floor(Math.random()*256).toString(16).padStart(2,'0')).join('');
+    document.getElementById('patternSig').textContent=sig;
+    
+    const pColors=['#7F77DD','#1D9E75','#EF9F27','#D85A30','#378ADD','#D4537E','#534AB7','#ED93B1'];
+    const pv=document.getElementById('patternVisual');
+    pv.innerHTML='';
+    for(let i=0;i<32;i++){
+      const c=document.createElement('div');c.className='pv-cell';
+      const col=pColors[Math.floor(Math.random()*pColors.length)];
+      c.style.background=col+(Math.random()>0.5?'':'44');
+      pv.appendChild(c);
+    }
+    
+    const traits={Volume:Math.min(100,volume),Rarity:Math.min(100,rarity),Activity:activity,Loyalty:loyalty,Velocity:velocity};
+    document.getElementById('traitBars').innerHTML=Object.entries(traits).map(([k,v])=>`
+      <div class="trait-row">
+        <span class="trait-name">${k}</span>
+        <div class="trait-bar"><div class="trait-fill" style="width:${v}%;background:${v>75?'#1D9E75':v>50?'#7F77DD':'#378ADD'}"></div></div>
+        <span class="trait-val">${Math.round(v)}</span>
+      </div>`).join('');
+    
+    document.getElementById('archetypeChips').innerHTML=arch.chips.map((c,i)=>`<span class="arch-chip" style="background:${arch.chipColors[i]}22;color:${arch.chipColors[i]};border:1px solid ${arch.chipColors[i]}44">${c}</span>`).join('');
+    
+    document.getElementById('osFloor').textContent=totalValue.toFixed(2)+' \u039E';
+    document.getElementById('osHoldings').textContent=nftCount+' NFTs';
+    const rarityLevels=['Common','Uncommon','Rare','Mythic'];
+    document.getElementById('osRarity').textContent=rarityLevels[Math.floor(rarity/25)];
+    const vol24=(Math.random()-0.5)*60;
+    document.getElementById('volBadge').textContent=(vol24>0?'\u2191 ':'\u2193 ')+Math.abs(vol24).toFixed(1)+'% 24h';
+    
+    showToast('✓ Pattern decoded: '+arch.name);
+    
+  }catch(e){
+    console.error('Wallet analysis error:',e);
+    showToast('Error: '+e.message+'. Using simulated data...');
+    analyzeWalletFallback();
+  }finally{
+    btn.disabled=false;
+    btn.textContent='Analyze ◈';
+  }
+}
+
+function analyzeWalletFallback(){
+  const arch=ARCHETYPES[Math.floor(Math.random()*ARCHETYPES.length)];
+  const r=document.getElementById('patternResult');
+  r.style.display='block';
+  document.getElementById('archetypeName').textContent=arch.name;
+  document.getElementById('archetypeDesc').textContent=arch.desc;
+  const sig='0x'+Array.from({length:16},()=>Math.floor(Math.random()*256).toString(16).padStart(2,'0')).join('');
+  document.getElementById('patternSig').textContent=sig;
+  const pColors=['#7F77DD','#1D9E75','#EF9F27','#D85A30','#378ADD','#D4537E','#534AB7','#ED93B1'];
+  const pv=document.getElementById('patternVisual');
+  pv.innerHTML='';
+  for(let i=0;i<32;i++){
+    const c=document.createElement('div');c.className='pv-cell';
+    const col=pColors[Math.floor(Math.random()*pColors.length)];
+    c.style.background=col+(Math.random()>0.5?'':'44');
+    pv.appendChild(c);
+  }
+  document.getElementById('traitBars').innerHTML=Object.entries(arch.traits).map(([k,v])=>`
+    <div class="trait-row">
+      <span class="trait-name">${k}</span>
+      <div class="trait-bar"><div class="trait-fill" style="width:${v}%;background:${v>75?'#1D9E75':v>50?'#7F77DD':'#378ADD'}"></div></div>
+      <span class="trait-val">${v}</span>
+    </div>`).join('');
+  document.getElementById('archetypeChips').innerHTML=arch.chips.map((c,i)=>`<span class="arch-chip" style="background:${arch.chipColors[i]}22;color:${arch.chipColors[i]};border:1px solid ${arch.chipColors[i]}44">${c}</span>`).join('');
+  document.getElementById('osFloor').textContent=(Math.random()*5+0.5).toFixed(3)+' \u039E';
+  document.getElementById('osHoldings').textContent=Math.floor(Math.random()*150+20)+' NFTs';
+  document.getElementById('osRarity').textContent=['Common','Rare','Ultra Rare','Mythic'][Math.floor(Math.random()*4)];
+  document.getElementById('volBadge').textContent=(Math.random()>0.5?'\u2191 ':'\u2193 ')+(Math.random()*40+5).toFixed(1)+'% 24h';
+}
+
+// ===== NFT GALLERY - IMPROVED =====
+const NFT_DATA=[
+  {name:'Void Pattern #001',col:'Void Archetypes',price:'2.4',rarity:'mythic',emoji:'◈',bg:'#534AB7',pat:'spiral'},
+  {name:'Teal Signal #042',col:'Signal Collective',price:'0.8',rarity:'rare',emoji:'⬡',bg:'#0F6E56',pat:'grid'},
+  {name:'Amber Oracle #117',col:'Oracle Origins',price:'1.2',rarity:'epic',emoji:'✦',bg:'#BA7517',pat:'radial'},
+  {name:'Coral Flux #303',col:'Flux Protocol',price:'0.35',rarity:'common',emoji:'◎',bg:'#993C1D',pat:'lines'},
+  {name:'Nexus Glyph #007',col:'Nexus Genesis',price:'4.1',rarity:'mythic',emoji:'∞',bg:'#26215C',pat:'hex'},
+  {name:'Pink Wave #228',col:'Wave Series',price:'0.6',rarity:'rare',emoji:'~',bg:'#72243E',pat:'wave'},
+  {name:'Blue Axis #519',col:'Axis Collective',price:'0.9',rarity:'epic',emoji:'⌬',bg:'#0C447C',pat:'tri'},
+  {name:'Ghost Node #888',col:'Ghost Protocol',price:'0.18',rarity:'common',emoji:'◉',bg:'#2C2C2A',pat:'dots'},
+  {name:'Prism Edge #042',col:'Edge Dynamics',price:'3.2',rarity:'rare',emoji:'◆',bg:'#2D5A7B',pat:'grid'},
+  {name:'Cipher Core #999',col:'Core Systems',price:'5.5',rarity:'mythic',emoji:'⬢',bg:'#1A1A2E',pat:'hex'},
+];
+
+function drawPattern(canvas,type,color){
+  const ctx=canvas.getContext('2d');
+  const w=canvas.width=200,h=canvas.height=160;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle=color;ctx.lineWidth=1;
+  if(type==='grid'){ctx.globalAlpha=0.25;for(let i=0;i<w;i+=20){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,h);ctx.stroke()}for(let j=0;j<h;j+=20){ctx.beginPath();ctx.moveTo(0,j);ctx.lineTo(w,j);ctx.stroke()}}
+  else if(type==='spiral'){ctx.globalAlpha=0.3;for(let a=0;a<50;a++){const r=a*2.5,x=w/2+r*Math.cos(a*0.5),y=h/2+r*Math.sin(a*0.5);ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}}
+  else if(type==='radial'){ctx.globalAlpha=0.25;for(let a=0;a<360;a+=30){ctx.beginPath();ctx.moveTo(w/2,h/2);const rad=a*Math.PI/180;ctx.lineTo(w/2+80*Math.cos(rad),h/2+80*Math.sin(rad));ctx.stroke()}}
+  else if(type==='lines'){ctx.globalAlpha=0.25;for(let i=0;i<h;i+=15){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(w,i);ctx.stroke()}}
+  else if(type==='hex'){ctx.globalAlpha=0.3;const pts=[[0.5,0.15],[0.8,0.35],[0.8,0.65],[0.5,0.85],[0.2,0.65],[0.2,0.35]];ctx.beginPath();pts.forEach((p,i)=>i===0?ctx.moveTo(p[0]*w,p[1]*h):ctx.lineTo(p[0]*w,p[1]*h));ctx.closePath();ctx.stroke()}
+  else if(type==='wave'){ctx.globalAlpha=0.3;ctx.beginPath();for(let x=0;x<w;x++)ctx.lineTo(x,h/2+30*Math.sin(x*0.08));ctx.stroke()}
+  else if(type==='tri'){ctx.globalAlpha=0.3;ctx.beginPath();ctx.moveTo(w/2,10);ctx.lineTo(w-10,h-10);ctx.lineTo(10,h-10);ctx.closePath();ctx.stroke()}
+  else if(type==='dots'){for(let i=0;i<40;i++){ctx.beginPath();ctx.arc(Math.random()*w,Math.random()*h,Math.random()*3+1,0,Math.PI*2);ctx.fillStyle=color;ctx.globalAlpha=0.2;ctx.fill()}}
+}
+
+function buildGallery(){
+  const rarityColors={mythic:'#EF9F27',rare:'#7F77DD',epic:'#378ADD',common:'#444441'};
+  document.getElementById('nftGrid').innerHTML=NFT_DATA.map((n,idx)=>`
+    <div class="nft-card" data-rarity="${n.rarity}" onclick="viewNFT('${n.name}','${n.col}','${n.price}','${n.rarity}',${idx})">
+      <div class="nft-art" style="background:${n.bg}22">
+        <span class="rarity-badge" style="background:${rarityColors[n.rarity]}22;color:${rarityColors[n.rarity]};border:1px solid ${rarityColors[n.rarity]}44">${n.rarity.toUpperCase()}</span>
+        <canvas class="nft-pattern" id="cv-${idx}" width="200" height="160"></canvas>
+        <span style="font-size:2.5rem;position:relative;z-index:1">${n.emoji}</span>
+      </div>
+      <div class="nft-body">
+        <div class="nft-name">${n.name}</div>
+        <div class="nft-col">${n.col}</div>
+        <div class="nft-floor"><span class="nft-price">${n.price} \u039E</span><span class="nft-rank">Floor</span></div>
+      </div>
+    </div>`).join('');
+  setTimeout(()=>NFT_DATA.forEach((n,i)=>{const cv=document.getElementById('cv-'+i);if(cv)drawPattern(cv,n.pat,n.bg)}),50);
+}
+
+function viewNFT(name,col,price,rarity,idx){
+  const n=NFT_DATA[idx];
+  showToast(`${name} · ${col} · Floor: ${price} \u039E`);
+}
+
+function filterNFTs(type,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.nft-card').forEach(c=>{c.style.display=(type==='all'||c.dataset.rarity===type)?'block':'none'});
+}
+
+// ===== GAME - IMPROVED =====
+let gameState=null,animId=null,score=0,lives=3,level=1,shieldActive=false,combo=0,maxCombo=0;
+const puCounts={slow:5,clear:3,shield:2};
+const PATTERNS=['◈','⬡','✦','◎','◉','∞'];
+const PCOLORS=['#7F77DD','#1D9E75','#EF9F27','#D85A30','#D4537E','#378ADD'];
+let scores=[],gameActive=false;
+
+function startGame(){
+  document.getElementById('gameInfo').style.display='none';
+  const canvas=document.getElementById('gameCanvas');
+  canvas.style.display='block';
+  const board=document.getElementById('gameBoard');
+  canvas.width=board.offsetWidth;
+  canvas.height=board.offsetHeight;
+  score=0;lives=3;level=1;shieldActive=false;combo=0;maxCombo=0;gameActive=true;
+  updateGameUI();
+  if(animId)cancelAnimationFrame(animId);
+  gameState={canvas,ctx:canvas.getContext('2d'),W:canvas.width,H:canvas.height,
+    player:{x:canvas.width/2,w:64,h:16,y:canvas.height-34},
+    blocks:[],speed:2.2,spawnTimer:0,spawnRate:Math.max(40,80-level*8),slowTimer:0,
+    particles:[]};
+  for(let i=0;i<2;i++)spawnBlock();
+  gameLoop();
+}
+
+function spawnBlock(){
+  if(!gameState)return;
+  const idx=Math.floor(Math.random()*PATTERNS.length);
+  const speed=gameState.speed+(level-1)*0.6+Math.random()*0.5;
+  gameState.blocks.push({x:Math.random()*(gameState.W-50)+25,y:-25,w:38,h:38,patIdx:idx,speed:speed});
+}
+
+function addParticle(x,y,color){
+  if(!gameState)return;
+  gameState.particles.push({x,y,vx:(Math.random()-0.5)*6,vy:-Math.random()*4-2,life:30,color});
+}
+
+function gameLoop(){
+  animId=requestAnimationFrame(gameLoop);
+  if(!gameState||!gameActive)return;
+  const{ctx,W,H,player,blocks,particles}=gameState;
+  ctx.clearRect(0,0,W,H);
+  
+  // Background
+  ctx.fillStyle='#050510';ctx.fillRect(0,0,W,H);
+  
+  // Grid effect
+  ctx.strokeStyle='rgba(127,119,221,0.05)';ctx.lineWidth=0.5;
+  for(let i=0;i<W;i+=40){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke()}
+  for(let j=0;j<H;j+=40){ctx.beginPath();ctx.moveTo(0,j);ctx.lineTo(W,j);ctx.stroke()}
+  
+  const slow=gameState.slowTimer>0?0.35:1;
+  if(gameState.slowTimer>0)gameState.slowTimer--;
+  gameState.spawnTimer++;
+  if(gameState.spawnTimer>gameState.spawnRate){gameState.spawnTimer=0;spawnBlock()}
+  
+  // Update blocks
+  for(let i=blocks.length-1;i>=0;i--){
+    const b=blocks[i];
+    b.y+=b.speed*slow;
+    const col=PCOLORS[b.patIdx];
+    
+    // Draw block
+    ctx.save();ctx.fillStyle=col+'33';
+    rrect(ctx,b.x-b.w/2,b.y-b.h/2,b.w,b.h,6);ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=2;
+    rrect(ctx,b.x-b.w/2,b.y-b.h/2,b.w,b.h,6);ctx.stroke();
+    ctx.restore();
+    
+    ctx.fillStyle=col;ctx.font='bold 18px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(PATTERNS[b.patIdx],b.x,b.y);
+    
+    // Collision detection
+    if(b.y+b.h/2>player.y&&b.y-b.h/2<player.y+player.h&&b.x+b.w/2>player.x-player.w/2&&b.x-b.w/2<player.x+player.w/2){
+      blocks.splice(i,1);
+      combo++;
+      const pts=10*level*(1+Math.floor(combo/3)*0.5);
+      score+=pts;
+      addParticle(b.x,b.y,col);
+      
+      if(score>level*250){
+        level++;
+        gameState.spawnRate=Math.max(35,80-level*8);
+        gameState.speed+=0.6;
+        showToast('✦ LEVEL '+level+'!');
+      }
+      updateGameUI();
+      continue;
+    }
+    
+    if(b.y>H+20){
+      blocks.splice(i,1);
+      combo=0;
+      if(!shieldActive){
+        lives--;
+        updateLives();
+        if(lives<=0){endGame();return}
+      }else{
+        showToast('Shield blocked!');
+        shieldActive=false;
+      }
+    }
+  }
+  
+  // Update particles
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.x+=p.vx;p.y+=p.vy;p.vy+=0.3;p.life--;
+    ctx.fillStyle=p.color;ctx.globalAlpha=p.life/30;
+    ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
+    if(p.life<=0)particles.splice(i,1);
+  }
+  ctx.globalAlpha=1;
+  
+  // Draw player with glow
+  const g=ctx.createLinearGradient(player.x-player.w/2,0,player.x+player.w/2,0);
+  g.addColorStop(0,'#534AB7');g.addColorStop(0.5,'#1D9E75');g.addColorStop(1,'#0F6E56');
+  
+  ctx.shadowColor='rgba(127,119,221,0.4)';ctx.shadowBlur=12;
+  ctx.save();ctx.fillStyle=g;
+  rrect(ctx,player.x-player.w/2,player.y,player.w,player.h,6);ctx.fill();
+  ctx.restore();
+  
+  // Shield effect
+  if(shieldActive){
+    ctx.strokeStyle='rgba(29,158,117,0.4)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(player.x,player.y+player.h/2,player.w/2+8,0,Math.PI*2);ctx.stroke();
+  }
+  
+  // Slow time effect
+  if(gameState.slowTimer>0){
+    ctx.fillStyle='rgba(127,119,221,0.03)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#7F77DD88';ctx.font='bold 12px monospace';ctx.textAlign='center';
+    ctx.fillText('⚡ SLOW TIME ACTIVE ⚡',W/2,20);
+  }
+  
+  // Combo display
+  if(combo>0){
+    ctx.fillStyle='#EF9F27';ctx.font='bold 20px monospace';ctx.textAlign='right';
+    ctx.fillText('COMBO: '+combo+'x',W-10,30);
+  }
+}
+
+function rrect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);
+  ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);
+  ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);
+  ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);
+  ctx.arcTo(x,y,x+r,y,r);ctx.closePath();}
+
+function updateLives(){document.getElementById('gLives').textContent=lives>0?('♥ ').repeat(lives).trim():'☆ ☆ ☆'}
+function updateGameUI(){document.getElementById('gScore').textContent=score.toLocaleString();document.getElementById('gLevel').textContent=level;updateLives()}
+
+function endGame(){
+  gameActive=false;
+  cancelAnimationFrame(animId);animId=null;gameState=null;
+  const info=document.getElementById('gameInfo');
+  info.style.display='flex';
+  const earnings=Math.floor(score*15);
+  info.innerHTML=`<div style="font-size:3rem">✓</div><h3>Pattern Retrieved!</h3><p>Score: <strong style="color:#7F77DD">${score.toLocaleString()}</strong> &nbsp;·&nbsp; Level: <strong style="color:#EF9F27">${level}</strong> &nbsp;·&nbsp; Max Combo: <strong style="color:#1D9E75">${maxCombo}x</strong></p><p style="font-size:12px;color:rgba(232,230,255,0.5)">You earned <strong style="color:#1D9E75">${earnings} $PATTERN</strong> tokens</p><button class="start-btn" onclick="startGame()">Play Again</button>`;
+  document.getElementById('gameCanvas').style.display='none';
+  addLeaderboard(score);
+}
+
+function addLeaderboard(s){
+  if(s>0){
+    if(score>maxCombo)maxCombo=score;
+    const names=['NyxProtocol','VoidWave','EchoFlux','AeonGate','CipherNode'];
+    scores.push({name:'YOU',s:s});
+    if(scores.length<=5){
+      for(let i=scores.length;i<5;i++)scores.push({name:names[i],s:Math.floor(Math.random()*3000+500)});
+    }
+    scores.sort((a,b)=>b.s-a.s);
+    const medals=['🥇','🥈','🥉','4.','5.'];
+    document.getElementById('leaderboard').innerHTML=scores.slice(0,5).map((e,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(127,119,221,0.07);${e.name==='YOU'?'color:var(--pr);font-weight:600;':''}""><span>${medals[i]} ${e.name}</span><span>${(e.s*15).toLocaleString()} $PATTERN</span></div>`).join('');
+  }
+}
+
+function usePowerup(type){
+  if(puCounts[type]<=0){showToast('No '+type+' charges left!');return}
+  puCounts[type]--;
+  const el=document.getElementById('pu'+type.charAt(0).toUpperCase()+type.slice(1));
+  if(el)el.textContent=puCounts[type];
+  if(!gameState||!gameActive){showToast('Start the game first!');return}
+  if(type==='slow'){gameState.slowTimer=300;showToast('⚡ Slow Time!')}
+  else if(type==='clear'){gameState.blocks=[];score+=level*50;showToast('✦ Row Cleared!')}
+  else if(type==='shield'){shieldActive=true;showToast('◎ Shield Active!');setTimeout(()=>{shieldActive=false},18000)}
+  updateGameUI();
+}
+
+// CONTROLS
+document.addEventListener('keydown',e=>{
+  if(!gameState||!gameActive)return;
+  if(e.key==='ArrowLeft'){e.preventDefault();gameState.player.x=Math.max(gameState.player.w/2,gameState.player.x-24)}
+  if(e.key==='ArrowRight'){e.preventDefault();gameState.player.x=Math.min(gameState.W-gameState.player.w/2,gameState.player.x+24)}
+  if(e.key==='ArrowDown'){e.preventDefault();gameState.blocks.forEach(b=>b.y+=90)}
+});
+
+document.getElementById('leftBtn').addEventListener('click',()=>{if(gameState&&gameActive)gameState.player.x=Math.max(gameState.player.w/2,gameState.player.x-32)});
+document.getElementById('rightBtn').addEventListener('click',()=>{if(gameState&&gameActive)gameState.player.x=Math.min(gameState.W-gameState.player.w/2,gameState.player.x+32)});
+document.getElementById('dropBtn').addEventListener('click',()=>{if(gameState&&gameActive)gameState.blocks.forEach(b=>b.y+=100)});
+
+// INIT
+buildGallery();
+analyzeWalletFallback();
+generateNames();
+</script>
+</body>
+</html>
